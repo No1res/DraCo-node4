@@ -10,7 +10,7 @@ import attridict
 class ModelTokenizer:
     def __init__(self, model):
         self.model = model
-        self.config = attridict(yaml.load(open('config.yaml', 'r'), Loader=yaml.FullLoader))
+        self.config = attridict(yaml.load(open('/workspace/Projects/DraCo/src/config.yaml', 'r'), Loader=yaml.FullLoader))
 
         self._set_tokenizer()
     
