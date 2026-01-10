@@ -164,7 +164,9 @@ class Generator(object):
         
         # get maximum prompt length
         suffix = self.get_suffix(fpath)
-        max_prompt_length = self.tokenizer.cal_prompt_max_length(source_code, suffix)
+
+        # max_prompt_length = self.tokenizer.cal_prompt_max_length(source_code, suffix)
+        max_prompt_length = 204800
 
         # prompt from Part 1
         imported_info = self.sort_by_lineno([(k[0], k[1], v) for k, v in imported_dict.items()])
