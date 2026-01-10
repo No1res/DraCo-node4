@@ -42,14 +42,22 @@ if __name__ == '__main__':
             })
 
     print(f'Generate prompts for {len(ret)} samples.')
-    with open(args.file, 'w') as f:
+    # ensure output directory exists
+    out_path = args.file
+    out_dir = os.path.dirname(out_path)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+
+    with open(out_path, 'w') as f:
         for item in ret:
             json.dump(item, f)
             f.write('\n')
 
-    ranked_file = args.file + ".ranked.jsonl"
+    ranked_file = out_path + ".ranked.jsonl"
     with open(ranked_file, "w") as f:
         for x in ranked_ret:
             json.dump(x, f)
             f.write("\n")
-    print(f"Generate ranked lists for {len(ranked_ret)} samples: {ranked_file}")
+
+    print(f"Wrote prompts to {out_path}")
+    print(f"Wrote ranked lists to {ranked_file}")
