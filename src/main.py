@@ -19,19 +19,37 @@ if __name__ == '__main__':
     print(f'There are {len(dataset)} samples in ReccEval.')
     
     ret = []
+    ranked_ret = []
+
     for i, item in enumerate(dataset):
         fpath = os.path.join(DS_REPO_DIR, item['fpath'])
         try:
-            prompt = generator.retrieve_prompt(item['pkg'], fpath, item['input'])
+            prompt, ranked_node_list, ranked_imported_info = generator.retrieve_prompt(
+                item['pkg'], fpath, item['input'], return_ranked=True
+            )
         except Exception as e:
             print(i, item['fpath'])
             print(repr(e))
             exit(0)
         else:
             ret.append(prompt)
+            ranked_ret.append({
+                "id": i,
+                "pkg": item["pkg"],
+                "fpath": item["fpath"],
+                "ranked_node_list": ranked_node_list,
+                "ranked_imported_info": ranked_imported_info,
+            })
 
     print(f'Generate prompts for {len(ret)} samples.')
     with open(args.file, 'w') as f:
         for item in ret:
             json.dump(item, f)
             f.write('\n')
+
+    ranked_file = args.file + ".ranked.jsonl"
+    with open(ranked_file, "w") as f:
+        for x in ranked_ret:
+            json.dump(x, f)
+            f.write("\n")
+    print(f"Generate ranked lists for {len(ranked_ret)} samples: {ranked_file}")

@@ -103,7 +103,7 @@ class Generator(object):
         return self.searcher.get_prompt(node_list, MAX_HOP, ONLY_DEF, ENABLE_DOCSTRING)
 
 
-    def retrieve_prompt(self, project, fpath, source_code):
+    def retrieve_prompt(self, project, fpath, source_code, return_ranked=False):
         '''
         last k lines + other import nodes until maximum length, only type-sensitive rels for k lines
         '''
@@ -169,6 +169,11 @@ class Generator(object):
         # prompt from Part 1
         imported_info = self.sort_by_lineno([(k[0], k[1], v) for k, v in imported_dict.items()])
         node_list = self.get_cross_file_nodes(fpath, imported_info)
+
+
+        ranked_imported_info = list(imported_info)   # (module, name) 的排序结果
+        ranked_node_list = list(node_list)           # (module, ''/name) 的排序结果
+
         prompt = self.get_prompt(node_list)
 
         # other imported info from Part 2
@@ -182,9 +187,16 @@ class Generator(object):
             imported_info = self.sort_by_lineno([(k[0], k[1], v) for k, v in imported_dict.items()])
             node_list = self.get_cross_file_nodes(fpath, imported_info)
             new_prompt = self.get_prompt(node_list)
+
             if len(prompt) > 0 and not self.tokenizer.judge_prompt(new_prompt, max_prompt_length):
                 break
-            
+
             prompt = new_prompt
+            ranked_imported_info = list(imported_info)
+            ranked_node_list = list(node_list)
         
-        return self.tokenizer.truncate_concat(source_code, prompt, suffix)
+        # return self.tokenizer.truncate_concat(source_code, prompt, suffix)
+        final_prompt = self.tokenizer.truncate_concat(source_code, prompt, suffix)
+        if return_ranked:
+            return final_prompt, ranked_node_list, ranked_imported_info
+        return final_prompt
